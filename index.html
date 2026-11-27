@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduTrack - College Management</title>
+    <link rel="stylesheet" href="Style.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-page" id="loginPage">
+    <div class="login-card">
+        <h1>&#x1F393; EduTrack</h1>
+        <p>College Attendance &amp; Performance System</p>
+
+        <form id="loginForm">
+            <label for="role">Select Role</label>
+            <select id="role">
+                <option>Admin</option>
+                <option>Teacher</option>
+                <option>Student</option>
+            </select>
+
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Enter username" autocomplete="username" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter password" autocomplete="current-password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <div class="demo">
+            Admin: admin / 1234<br>
+            Teacher: teacher / 1234<br>
+            Student: student / 1234 (Rahul Sharma)
+        </div>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="app">
+
+    <aside class="sidebar" id="sidebar">
+        <h2>&#x1F393; EduTrack</h2>
+
+        <nav id="navigation">
+            <button class="active" data-page="dashboard">Dashboard</button>
+            <button data-page="students" data-roles="Admin">Students</button>
+            <button data-page="attendance" data-roles="Admin,Teacher">Attendance</button>
+            <button data-page="marks" data-roles="Admin,Teacher">Marks &amp; Results</button>
+            <button data-page="reports">Reports</button>
+        </nav>
+
+        <div class="profile">
+            <strong id="profileName">Admin</strong>
+            <p id="profileRole">Administrator</p>
+            <button class="logout" onclick="logout()">Logout</button>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <button class="menu" onclick="toggleMenu()" aria-label="Toggle menu">&#9776;</button>
+            <h1 id="pageHeading">Dashboard</h1>
+            <div class="avatar" id="topAvatar">A</div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section class="section active" id="dashboard">
+            <div class="cards" id="stats"></div>
+
+            <div class="grid">
+                <div class="panel">
+                    <h3>Attendance Overview</h3>
+                    <div id="attendanceBars"></div>
+                </div>
+
+                <div class="panel">
+                    <h3>Academic Performance</h3>
+                    <div id="performanceChart" class="chart"></div>
+                </div>
+            </div>
+
+            <div class="panel recent">
+                <h3>Recent Student Records</h3>
+                <div id="recentRecords"></div>
+            </div>
+        </section>
+
+        <!-- STUDENTS -->
+        <section class="section" id="students">
+            <div class="section-title">
+                <h2>Student Management</h2>
+                <button class="primary" onclick="showStudentForm()">+ Add Student</button>
+            </div>
+
+            <div id="studentFormArea"></div>
+
+            <div class="panel">
+                <input id="studentSearch" placeholder="Search by name or roll number..." oninput="renderStudents()">
+                <div id="studentTable"></div>
+            </div>
+        </section>
+
+        <!-- ATTENDANCE -->
+        <section class="section" id="attendance">
+            <h2>Attendance Management</h2>
+
+            <div class="panel">
+                <div class="form-row">
+                    <div>
+                        <label for="attendanceDate">Attendance Date</label>
+                        <input type="date" id="attendanceDate" onchange="renderAttendance()">
+                    </div>
+                    <div>
+                        <label for="attendanceCourse">Course</label>
+                        <select id="attendanceCourse" onchange="renderAttendance()">
+                            <option value="All">All Courses</option>
+                            <option>BCA</option>
+                            <option>BBA</option>
+                            <option>B.Tech</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div id="attendanceTable"></div>
+                <div class="btn-row">
+                    <button class="secondary" onclick="markAll('Present')">Mark All Present</button>
+                    <button class="secondary" onclick="markAll('Absent')">Mark All Absent</button>
+                    <button class="primary" onclick="saveAttendance()">Save Attendance</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MARKS -->
+        <section class="section" id="marks">
+            <h2>Marks &amp; Results</h2>
+
+            <div class="panel">
+                <div class="form-row">
+                    <div>
+                        <label for="markStudent">Student</label>
+                        <select id="markStudent"></select>
+                    </div>
+                    <div>
+                        <label for="markSubject">Subject</label>
+                        <select id="markSubject">
+                            <option>Mathematics</option>
+                            <option>Computer Science</option>
+                            <option>English</option>
+                            <option>Database Management</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="markObtained">Marks Obtained</label>
+                        <input type="number" id="markObtained" min="0">
+                    </div>
+                    <div>
+                        <label for="markMaximum">Maximum Marks</label>
+                        <input type="number" id="markMaximum" value="100" min="1">
+                    </div>
+                </div>
+
+                <button class="primary" onclick="addMarks()">Save Marks</button>
+            </div>
+
+            <div class="panel">
+                <h3>Student Results</h3>
+                <div id="marksTable"></div>
+            </div>
+        </section>
+
+        <!-- REPORTS -->
+        <section class="section" id="reports">
+            <div class="section-title">
+                <h2>Reports &amp; Analytics</h2>
+                <button class="primary" onclick="exportCSV()">Download CSV</button>
+            </div>
+
+            <div class="cards" id="reportStats"></div>
+
+            <div class="panel" id="reportFilter">
+                <label for="reportCourse">Course</label>
+                <select id="reportCourse" onchange="renderReports()">
+                    <option value="All">All Courses</option>
+                    <option>BCA</option>
+                    <option>BBA</option>
+                    <option>B.Tech</option>
+                </select>
+            </div>
+
+            <div class="panel">
+                <div id="reportTable"></div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
